@@ -15,7 +15,7 @@ export function Services({ choose }: { choose: (task: Task) => void }) {
       {services.map((service, i) => <a key={service.title} href="#contact" onClick={() => choose(service.task)}>
         <span className="ordinal" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
         <div>
-          <h3>{service.title}</h3>
+          <h3>{service.title.replaceAll('-', '‑').replace('Mini Apps', 'Mini Apps')}</h3>
           <p>{service.benefit}</p>
           <span className="example">{service.example}</span>
         </div>

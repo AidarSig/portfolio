@@ -90,6 +90,9 @@ async function test(width, mobile) {
   assert.deepEqual(await lineCounts('#projects-title'), [1], 'project count wraps')
 
 
+  for (const selector of ['.caption dd', '.service-grid p', '.service-grid .example']) {
+    assert.deepEqual(await lineCounts(selector), Array(6).fill(1), selector+' wraps')
+  }
   const aligned = await loc('.stages li > span').evaluateAll((els, mobile) =>
     els.map(el=>el.getBoundingClientRect()[mobile ? 'left' : 'top']),mobile)
   assert.equal(new Set(aligned).size,1,'process numbers do not line up')
@@ -156,6 +159,7 @@ async function test(width, mobile) {
   assert.deepEqual(await chosen(), ['ИИ-бот / Автоматизация'])
   await section('#services')
   await shot('services')
+  if (mobile) { await section('.service-grid a:nth-child(4)'); await shot('more-services') }
   assert.equal(await loc('.service-grid a').count(),6)
   const indices = [0,1,1,2,3,5]
   for(const [i,target] of indices.entries()) {
@@ -191,6 +195,7 @@ async function test(width, mobile) {
   await click('.copy')
   await loc('.copy:has-text("Бриф скопирован")').waitFor()
   const clipboard = await page.evaluate(()=>navigator.clipboard.readText())
+  await wait(250)
   await shot('form')
   await click('.contact-form button[type=submit]')
   const draft = new URL(await page.evaluate(()=>window.testDraft))
@@ -201,6 +206,9 @@ async function test(width, mobile) {
   await clearTasks()
   await loc('[name=contact]').fill('')
   await loc('textarea').fill('')
+  await page.evaluate(()=>{Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true})})
+  await click('.copy')
+  assert.match(await loc('textarea[readonly]').inputValue(),/Айдар, здравствуйте!/)
   await click('.credits .round')
   await settle()
   assert.ok(await page.evaluate(()=>scrollY < 2))
