@@ -1,0 +1,10 @@
+node_modules/
+dist/
+temp/
+.DS_Store
+*.tsbuildinfo
+input/
+.agents/
+.codex/
+.env*
+*.local
