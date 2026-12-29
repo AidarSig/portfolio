@@ -301,6 +301,11 @@ async function test(width, mobile) {
     assert.ok(actual<=w, 'overflow at '+w+': '+actual)
     assert.equal(await loc('html.lenis').count(),0)
   }
+  await page.setViewportSize({width, height: mobile ? 844 : 940})
+  const fragment = mobile ? '#projects' : '#code'
+  await page.goto('about:blank')
+  await page.goto(base+fragment,{waitUntil:'networkidle'})
+  assert.ok(Math.abs((await loc(fragment).boundingBox()).y - 40) < 3, 'direct link '+fragment)
   console.log('Passed', width)
 }
 try {

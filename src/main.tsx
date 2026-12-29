@@ -49,6 +49,14 @@ function App() {
   const active = !mobile && pointer && !reduced
   const [selected, setSelected] = useState<Task[]>([])
   const choose = (task: Task) => setSelected(current => current.includes(task) ? current : [...current, task])
+  // On a direct link the browser can resolve the fragment before React mounts the section.
+  useEffect(() => {
+    if (!location.hash) return
+    const target = document.getElementById(location.hash.slice(1))
+    if (!target) return
+    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }))
+    return () => cancelAnimationFrame(frame)
+  }, [])
   useEffect(() => {
     if (!active) return
     const lenis = new Lenis({ autoRaf: true, anchors: true, lerp: .095, prevent: () => !!document.querySelector('dialog[open]') })
