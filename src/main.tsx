@@ -54,8 +54,18 @@ function App() {
     if (!location.hash) return
     const target = document.getElementById(location.hash.slice(1))
     if (!target) return
-    const frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }))
-    return () => cancelAnimationFrame(frame)
+    let active = true
+    // Cyrillic web fonts can reflow the sections above the destination.
+    const frame = requestAnimationFrame(async () => {
+      await document.fonts.ready
+      if (active && location.hash === '#' + target.id && window.scrollY === 0) {
+        target.scrollIntoView({ behavior: 'instant' })
+      }
+    })
+    return () => {
+      active = false
+      cancelAnimationFrame(frame)
+    }
   }, [])
   useEffect(() => {
     if (!active) return
