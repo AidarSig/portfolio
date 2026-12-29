@@ -7,6 +7,7 @@ import '@fontsource-variable/manrope'
 import '@fontsource-variable/onest'
 import 'lenis/dist/lenis.css'
 import './styles.css'
+import { About, CodeBenefits } from './Studio'
 import { Contact } from './Contact'
 import { Hero } from './Hero'
 import { Projects } from './Projects'
@@ -34,7 +35,7 @@ function Header() {
         aria-expanded={open} aria-controls="nav" onClick={() => toggle(!open)}>{open ? <X/> : <Menu/>}</button>
       {open && <div className="menu-shade" aria-hidden="true" onPointerDown={() => toggle(false)}/>}
       <nav id="nav" className={open ? 'open' : ''} onClick={() => toggle(false)}>
-        <a href="#projects">Проекты</a><a href="#services">Услуги</a><a href="#process">Процесс</a><a href="#terms">Условия</a>
+        <a href="#projects">Проекты</a><a href="#about">О себе</a><a href="#services">Услуги</a><a href="#process">Процесс</a><a href="#terms">Условия</a>
       </nav>
       <a className="dark-button" href="#contact" onClick={() => toggle(false)}>Связаться <ArrowUpRight size={19}/></a>
     </div>
@@ -58,7 +59,9 @@ function App() {
     <main>
       <Hero active={active} reduced={reduced}/>
       <Projects active={active} choose={choose}/>
+      <About/>
       <Services choose={choose}/>
+      <CodeBenefits/>
       <Process/>
       <Terms/>
     </main>

@@ -90,7 +90,7 @@ async function test(width, mobile) {
   assert.deepEqual(await lineCounts('#projects-title'), [1], 'project count wraps')
 
 
-  for (const selector of ['.caption dd', '.service-grid p', '.service-grid .example']) {
+  for (const selector of ['.service-grid p', '.service-grid .example']) {
     assert.deepEqual(await lineCounts(selector), Array(6).fill(1), selector+' wraps')
   }
   const aligned = await loc('.stages li > span').evaluateAll((els, mobile) =>
@@ -125,15 +125,31 @@ async function test(width, mobile) {
   await settle()
   assert.ok(Math.abs((await loc('#projects').boundingBox()).y)<80, 'projects anchor')
   assert.equal(await loc('.stage').getAttribute('data-awake'),'false')
-  assert.equal(await loc('.case').count(),3)
+  assert.equal(await loc('.case').count(),2)
+  assert.equal(await loc('.more-projects').getAttribute('aria-expanded'), 'false')
+  assert.ok(await loc('.market .view-project').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight), 'two featured projects fit')
+  await shot('featured')
+  const toggleProjects = async expanded => {
+    await click('.more-projects')
+    await wait(850)
+    assert.equal(await loc('.more-projects').getAttribute('aria-expanded'), String(expanded))
+    assert.equal(await loc('.case').count(),expanded ? 3 : 2)
+  }
+  await toggleProjects(true)
+  await shot('expanded')
+  await toggleProjects(false)
+  await toggleProjects(true)
+  await section('#projects')
+  assert.deepEqual(await lineCounts('.caption dd'), Array(6).fill(1))
   for (const [i,title] of ['ПРО КУХНИ','Натурица','Axoloti Terminal'].entries()) {
-    const card = '.case:nth-child('+(i+1)+')'
+    const card = ['.case.kitchen','.case.market','.case.terminal'][i]
     assert.equal(await loc(card+' h3').innerText(),title)
     assert.equal(await loc(card+' dd').count(),2)
     if(i<2)assert.equal(await loc(card+' .view-project').getAttribute('href'), 'https://aidarsig.github.io/'+['prokuhni','naturitsa'][i]+'/')
     if(i===0) await shot('cases')
     else await section(card)
     if(i===1) await shot('remaining')
+    if(i===2) await shot('terminal')
     await click(card+' .enlarge')
     await wait(450)
     assert.equal(await loc('#case-name').innerText(),title)
@@ -144,6 +160,16 @@ async function test(width, mobile) {
     assert.ok(Math.abs(await centerY('#case-name') - await centerY('.close')) < 1, 'dialog title alignment')
     await loc('dialog img').evaluate(image=>image.decode())
     await shot('case'+i)
+    if(i===2) {
+      await click('.zoom')
+      const detail = loc('#project-image')
+      assert.ok(await detail.evaluate(el=>el.scrollWidth>el.clientWidth))
+      await detail.evaluate(el=>el.scrollLeft=el.scrollWidth)
+      assert.ok(await detail.evaluate(el=>el.scrollLeft>0))
+      await shot('zoom')
+      await click('.zoom')
+      assert.ok(await detail.evaluate(el=>el.scrollWidth===el.clientWidth))
+    }
     if(i===0) await page.keyboard.press('Escape')
     else if(i===1) await page.mouse.click(4,4)
     else await click('.close')
@@ -157,6 +183,13 @@ async function test(width, mobile) {
   assert.ok(await atContact(),'contact anchor from case')
   const chosen = () => loc('[name=task]:checked').evaluateAll(nodes=>nodes.map(el=>el.value))
   assert.deepEqual(await chosen(), ['ИИ-бот / Автоматизация'])
+  await section('#about')
+  assert.equal(await loc('.bio-facts li').count(),3)
+  await shot('about')
+  console.log('About lines',await lineCounts('.bio-copy p'))
+  await section('#code')
+  assert.equal(await loc('.benefits li').count(),4)
+  await shot('code')
   await section('#services')
   await shot('services')
   if (mobile) { await section('.service-grid a:nth-child(4)'); await shot('more-services') }
@@ -233,6 +266,10 @@ async function test(width, mobile) {
   await page.mouse.move(120,260)
   await wait(250)
   assert.ok(await loc('.character').isDisabled())
+  await click('.more-projects')
+  await loc('.case.terminal').waitFor()
+  await click('.more-projects')
+  await loc('.case.terminal').waitFor({state:'detached'})
   assert.ok(await loc('.character').evaluate(el=>!el.getAnimations({subtree:true}).length))
   assert.equal(await loc('.tracking').evaluate(el=>getComputedStyle(el).transform),'none')
   for (const w of mobile?[320,360,375,390,430,480,600,760]:[761,840,941,1024,1280,1440,1920]) {

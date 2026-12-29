@@ -77,7 +77,7 @@ export const projects: Project[] = [
     work: 'Связал ИИ-бота с терминалом оператора.',
     result: 'Оператор перехватывает чат в один клик.',
     detail: 'При подключении оператора бот ставится на паузу, история диалога сохраняется.',
-    image: asset('terminal-1164.webp'), srcSet: variants('terminal', [640, 1164]),
-    alt: 'Список диалогов и переписка в приложении Axoloti Terminal',
+    image: asset('terminal-dialog-1412.webp'), srcSet: variants('terminal-dialog', [706, 1412]),
+    alt: 'Клиент просит позвать оператора, ИИ передаёт диалог специалисту',
   },
 ]

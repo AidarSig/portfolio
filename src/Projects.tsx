@@ -1,7 +1,7 @@
 import { asset, variants } from './assets'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { motion, useScroll, useTransform } from 'framer-motion'
-import { ArrowUpRight, X } from 'lucide-react'
+import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
+import { ArrowUpRight, Minus, Plus, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { projects, type Project, type Task } from './data/profile'
 
 type ChooseTask = (task: Task) => void
@@ -34,8 +34,15 @@ function PrintFilter() {
 }
 
 function Preview({ project }: { project: Project }) {
-  return <img className="screen" src={project.image} srcSet={project.srcSet}
+  const screen = <img className="screen" src={project.image} srcSet={project.srcSet}
     sizes="(max-width: 760px) 92vw, (max-width: 1440px) 54vw, 820px" loading="lazy" alt={project.alt} />
+  if (project.id !== 'terminal') return screen
+  return <div className="terminal-window">
+    <div className="terminal-bar" aria-hidden="true">
+      <b>Axoloti<span>.</span></b><span>Входящие</span><strong>Оператор на линии</strong>
+    </div>
+    {screen}
+  </div>
 }
 
 function Phone({ name }: { name: string }) {
@@ -97,6 +104,7 @@ function CaseCard({ project, active, open }: { project: Project, active: boolean
 
 function Details({ project, close, choose }: { project: Project, close: () => void, choose: ChooseTask }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const [zoom, setZoom] = useState(false)
   useEffect(() => {
     const el = ref.current!
     el.showModal()
@@ -110,7 +118,12 @@ function Details({ project, close, choose }: { project: Project, close: () => vo
         <h2 id="case-name">{project.title}</h2>
         <button className="close" aria-label="Закрыть" onClick={close}><X /></button>
       </div>
-      <div className={`detail-art ${project.id}`}><Preview project={project}/></div>
+      <div className={`detail-art ${project.id}`} data-zoom={zoom} id="project-image"
+        tabIndex={zoom ? 0 : undefined}><Preview project={project}/></div>
+      {project.id === 'terminal' && <button className="zoom" aria-controls="project-image" aria-pressed={zoom}
+        onClick={() => setZoom(!zoom)}>
+        {zoom ? <><ZoomOut size={18}/>Показать целиком</> : <><ZoomIn size={18}/>Увеличить скриншот</>}
+      </button>}
       <div className="detail-text">
         <p>{project.detail}</p>
         <a className="dark-button" onClick={() => { choose(project.task); close() }} href="#contact">
@@ -122,17 +135,40 @@ function Details({ project, close, choose }: { project: Project, close: () => vo
 }
 
 export function Projects({ active, choose }: { active: boolean, choose: ChooseTask }) {
+  const [expanded, setExpanded] = useState(false)
+  const reduced = useReducedMotion()
   const [selected, select] = useState<Project | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   function close() {
     select(null)
     requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
   }
+  const renderCard = (project: Project) => <CaseCard key={project.id} project={project} active={active}
+    open={button => { trigger.current = button; select(project) }}/>
   return <section className="wrap projects" id="projects" aria-labelledby="projects-title">
     <PrintFilter/>
     <h2 id="projects-title"><span className="project-prefix">Избранные </span>проекты<sup className="micro">({String(projects.length).padStart(2, '0')})</sup></h2>
     <div className="gallery">
-      {projects.map(project => <CaseCard key={project.id} project={project} active={active} open={button => { trigger.current = button; select(project) }}/>)}
+      {projects.slice(0, 2).map(renderCard)}
+      {projects.length > 2 && <button className="more-projects" aria-controls="extra-projects" aria-expanded={expanded}
+        onClick={event => {
+          if (!expanded) {
+            const button = event.currentTarget
+            requestAnimationFrame(() => button.scrollIntoView({ block: 'center', behavior: reduced ? 'instant' : 'smooth' }))
+          }
+          setExpanded(!expanded)
+        }}>
+        {expanded ? <><Minus aria-hidden="true"/>Свернуть проекты</> : <><Plus aria-hidden="true"/>Показать ещё проекты</>}
+      </button>}
+      <div id="extra-projects" inert={!expanded}>
+        <AnimatePresence initial={false}>
+          {expanded && <motion.div key="additional" initial={{ opacity: 0, y: reduced ? 0 : -14 }}
+            animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduced ? 0 : -8, transition: { duration: reduced ? 0 : .18 } }}
+            transition={{ duration: reduced ? 0 : .32, ease: [.22, 1, .36, 1] }}>
+            {projects.slice(2).map(renderCard)}
+          </motion.div>}
+        </AnimatePresence>
+      </div>
     </div>
     {selected && <Details project={selected} choose={choose} close={close}/>}
   </section>
