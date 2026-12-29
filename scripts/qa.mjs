@@ -140,11 +140,12 @@ async function test(width, mobile) {
   await toggleProjects(false)
   await toggleProjects(true)
   await section('#projects')
-  assert.deepEqual(await lineCounts('.caption dd'), Array(6).fill(1))
+  assert.ok((await lineCounts('.caption p')).every(n=>n <= 2), 'project text too long')
   for (const [i,title] of ['ПРО КУХНИ','Натурица','Axoloti Terminal'].entries()) {
     const card = ['.case.kitchen','.case.market','.case.terminal'][i]
     assert.equal(await loc(card+' h3').innerText(),title)
-    assert.equal(await loc(card+' dd').count(),2)
+    assert.equal(await loc(card+' p').count(),1)
+    if(i<2)assert.match(await loc(card+' .micro').textContent(), /Редизайн/)
     if(i<2)assert.equal(await loc(card+' .view-project').getAttribute('href'), 'https://aidarsig.github.io/'+['prokuhni','naturitsa'][i]+'/')
     if(i===0) await shot('cases')
     else await section(card)
@@ -193,6 +194,13 @@ async function test(width, mobile) {
   console.log('About lines',await lineCounts('.bio-copy p'))
   await section('#code')
   assert.equal(await loc('.benefits li').count(),4)
+  const art = await loc('.site-layers').boundingBox()
+  const list = await loc('.benefits ul').boundingBox()
+  for (const edge of mobile ? ['x','width'] : ['y','height']) {
+    assert.ok(Math.abs(art[edge] - list[edge]) < 1, 'code section alignment: '+edge)
+  }
+  assert.deepEqual(await lineCounts('#code-title'), [mobile ? 2 : 1])
+  assert.ok((await lineCounts('.benefits p')).every(n=>n <= 2), 'benefits copy too long')
   await shot('code')
   await section('#services')
   await shot('services')
@@ -219,6 +227,16 @@ async function test(width, mobile) {
     }
   }
   await clearTasks()
+  for(const card of ['.kitchen','.market']) {
+    await section(card)
+    await click(card+' .enlarge')
+    await wait(400)
+    await click('dialog a')
+    await settle()
+    assert.ok(await atContact(), 'redesign brief anchor')
+    assert.deepEqual(await chosen(), ['Редизайн'])
+    await clearTasks()
+  }
   assert.deepEqual(await chosen(), [])
   await click('fieldset:first-child label:first-child span')
   await click('fieldset:first-child label:nth-child(4) span')

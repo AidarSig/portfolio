@@ -1,3 +1,4 @@
+import { SiteLayers } from './SiteLayers'
 import { profile } from './data/profile'
 
 // Add src/portrait.webp (or JPG, PNG, AVIF) and Vite will bundle it on the next build.
@@ -48,18 +49,16 @@ export function About() {
 }
 
 const reasons = [
-  ['Видимость в поиске', 'Настраиваю структуру сайта, чтобы поисковики находили нужные страницы.'],
-  ['Быстрая загрузка', 'Без лишнего кода сайт быстрее открывается даже при слабом сигнале.'],
-  ['Свобода от тарифов', 'Код принадлежит вам. Добавляйте функции без подписки на конструктор.'],
-  ['Свой дизайн', 'Создаю макет под ваш продукт без ограничений готового шаблона.'],
+  ['Продвижение в поиске', 'Настраиваю адреса и заголовки страниц под запросы покупателей.'],
+  ['Быстрая загрузка', 'Сжимаю фото, чтобы каталог быстрее открывался на телефоне.'],
+  ['Без подписки на конструктор', 'Передаю вам код. Сайт можно перенести на другой сервер.'],
+  ['Дизайн без шаблонов', 'Проектирую каталог и форму заказа под ваш ассортимент.'],
 ]
 
 export function CodeBenefits() {
   return <section id="code" className="wrap benefits" aria-labelledby="code-title">
-    <div className="benefit-title">
-      <h2 id="code-title">Чем свой код лучше конструктора?</h2>
-      <span className="code-sign" aria-hidden="true">&lt;/&gt;</span>
-    </div>
+    <h2 id="code-title">Чем свой код лучше конструктора?</h2>
+    <SiteLayers/>
     <ul>{reasons.map(([title, copy]) => <li key={title}>
       <h3>{title}</h3>
       <p>{copy}</p>

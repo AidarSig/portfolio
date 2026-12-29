@@ -44,8 +44,7 @@ export type Project = {
   title: string
   niche: string
   task: Task
-  work: string
-  result: string
+  description: string
   detail: string
   link?: string
   image: string
@@ -55,28 +54,25 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: 'kitchen', title: 'ПРО КУХНИ', niche: 'Мебель на заказ', task: tasks[0],
-    work: 'Собрал 3D-анимацию и форму расчёта.',
-    result: 'Клиент запрашивает смету на сайте.',
-    detail: 'Прокрутка управляет сменой ракурса кухни в серии из 110 кадров.',
+    id: 'kitchen', title: 'ПРО КУХНИ', niche: 'Редизайн сайта · Мебель на заказ', task: tasks[4],
+    description: 'Объединил 3D‑обзор кухни и заявку на расчёт стоимости.',
+    detail: 'На первом экране кухня меняет ракурс при прокрутке. Для анимации использовал 110 кадров.',
     link: 'https://aidarsig.github.io/prokuhni/',
     image: asset('kitchen-1440.webp'), srcSet: variants('kitchen', [720, 1440]),
     alt: 'Главная страница «ПРО КУХНИ» с переходом к расчёту стоимости',
   },
   {
-    id: 'market', title: 'Натурица', niche: 'Фермерские продукты', task: tasks[0],
-    work: 'Собрал каталог на 259 товаров и корзину.',
-    result: 'Заказ с весом и ценой уходит в WhatsApp.',
-    detail: 'Корзина пересчитывает цену по весу и формирует список для доставки.',
+    id: 'market', title: 'Натурица', niche: 'Редизайн · Фермерский магазин', task: tasks[4],
+    description: 'Переработал каталог из 259 товаров и корзину с выбором веса.',
+    detail: 'Корзина пересчитывает сумму по весу. С телефона заказ можно отправить в WhatsApp.',
     link: 'https://aidarsig.github.io/naturitsa/',
     image: asset('market-1440.webp'), srcSet: variants('market', [720, 1440]),
     alt: 'Витрина «Натурицы» с поиском и категориями продуктов',
   },
   {
-    id: 'terminal', title: 'Axoloti Terminal', niche: 'Клиентская поддержка', task: tasks[1],
-    work: 'Связал ИИ-бота с терминалом оператора.',
-    result: 'Оператор перехватывает чат в один клик.',
-    detail: 'При подключении оператора бот ставится на паузу, история диалога сохраняется.',
+    id: 'terminal', title: 'Axoloti Terminal', niche: 'ИИ · Поддержка клиентов', task: tasks[1],
+    description: 'Создал интерфейс для передачи чата от ИИ оператору в один клик.',
+    detail: 'Оператор видит всю переписку. Как только он подключается, бот перестаёт отвечать.',
     image: asset('terminal-dialog-1412.webp'), srcSet: variants('terminal-dialog', [706, 1412]),
     alt: 'Клиент просит позвать оператора, ИИ передаёт диалог специалисту',
   },

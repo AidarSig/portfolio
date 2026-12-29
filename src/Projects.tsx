@@ -91,10 +91,7 @@ function CaseCard({ project, active, open }: { project: Project, active: boolean
     <div className="caption">
       <span className="micro">{project.niche}</span>
       <h3>{project.title}</h3>
-      <dl>
-        <dt>Что сделано</dt><dd>{project.work}</dd>
-        <dt>Результат</dt><dd>{project.result}</dd>
-      </dl>
+      <p>{project.description}</p>
       {project.link
         ? <a className="view-project" href={project.link} target="_blank" rel="noopener noreferrer">Смотреть проект <ArrowUpRight/></a>
         : <button className="view-project" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}>Смотреть проект <ArrowUpRight/></button>}
