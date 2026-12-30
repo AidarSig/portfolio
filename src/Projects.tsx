@@ -1,7 +1,7 @@
 import { asset, variants } from './assets'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform, useReducedMotion } from 'framer-motion'
-import { ArrowUpRight, Minus, Plus, X, ZoomIn, ZoomOut } from 'lucide-react'
+import { ArrowDown, ArrowUpRight, Maximize2, Minus, Plus, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { projects, type Project, type Task } from './data/profile'
 
 type ChooseTask = (task: Task) => void
@@ -80,7 +80,7 @@ function ScrollLayer({ children }: { children: ReactNode }) {
   </div>
 }
 
-function CaseCard({ project, active, open }: { project: Project, active: boolean, open: (trigger: HTMLButtonElement) => void }) {
+function CaseCard({ project, active, open, choose }: { project: Project, active: boolean, open: (trigger: HTMLButtonElement) => void, choose: ChooseTask }) {
   const artwork = <Artwork project={project}/>
   return <article className={`case ${project.id}`}>
     <div className="cover">
@@ -89,12 +89,31 @@ function CaseCard({ project, active, open }: { project: Project, active: boolean
         onClick={event => open(event.currentTarget)}/>
     </div>
     <div className="caption">
-      <span className="micro">{project.niche}</span>
-      <h3>{project.title}</h3>
-      <p>{project.description}</p>
-      {project.link
-        ? <a className="view-project" href={project.link} target="_blank" rel="noopener noreferrer">Смотреть проект <ArrowUpRight/></a>
-        : <button className="view-project" aria-haspopup="dialog" onClick={event => open(event.currentTarget)}>Смотреть проект <ArrowUpRight/></button>}
+      <div className="case-heading">
+        <div>
+          <span className="micro">{project.niche}<span> · {project.industry}</span></span>
+          <h3>{project.title}</h3>
+        </div>
+        <div className="case-fact">
+          <strong>{project.fact.value}</strong>{' '}{project.fact.unit}
+        </div>
+      </div>
+      <div className="case-copy">
+        <p>{project.description}</p>
+        <p>{project.experience}</p>
+      </div>
+      <div className="case-actions">
+        {project.link ? <>
+          <a className="dark-button view-project" href={project.link} target="_blank" rel="noopener noreferrer"
+            aria-label={`Открыть сайт «${project.title}» в новой вкладке`}>Открыть сайт <ArrowUpRight size={19}/></a>
+          <button className="outline-button" aria-label={`Подробнее о проекте «${project.title}»`} aria-haspopup="dialog"
+            onClick={event => open(event.currentTarget)}>Подробнее <Plus size={18}/></button>
+        </> : <>
+          <button className="dark-button view-project" aria-haspopup="dialog"
+            onClick={event => open(event.currentTarget)}>Интерфейс <Maximize2 size={17}/></button>
+          <a className="outline-button" href="#contact" onClick={() => choose(project.task)}>Обсудить бота <ArrowDown size={18}/></a>
+        </>}
+      </div>
     </div>
   </article>
 }
@@ -122,7 +141,9 @@ function Details({ project, close, choose }: { project: Project, close: () => vo
         {zoom ? <><ZoomOut size={18}/>Показать целиком</> : <><ZoomIn size={18}/>Увеличить скриншот</>}
       </button>}
       <div className="detail-text">
-        <p>{project.detail}</p>
+        <h3>{project.detail.heading}</h3>
+        <p>{project.detail.design}</p>
+        <p>{project.detail.feature}</p>
         <a className="dark-button" onClick={() => { choose(project.task); close() }} href="#contact">
           Обсудить похожий проект <ArrowUpRight size={19}/>
         </a>
@@ -140,14 +161,14 @@ export function Projects({ active, choose }: { active: boolean, choose: ChooseTa
     select(null)
     requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }))
   }
-  const renderCard = (project: Project) => <CaseCard key={project.id} project={project} active={active}
+  const renderCard = (project: Project) => <CaseCard key={project.id} project={project} active={active} choose={choose}
     open={button => { trigger.current = button; select(project) }}/>
   return <section className="wrap projects" id="projects" aria-labelledby="projects-title">
     <PrintFilter/>
     <h2 id="projects-title"><span className="project-prefix">Избранные </span>проекты<sup className="micro">({String(projects.length).padStart(2, '0')})</sup></h2>
     <div className="gallery">
       {projects.slice(0, 2).map(renderCard)}
-      {projects.length > 2 && <button className="more-projects" aria-controls="extra-projects" aria-expanded={expanded}
+      {projects.length > 2 && <div className="project-toggle"><button className="outline-button more-projects" aria-controls="extra-projects" aria-expanded={expanded}
         onClick={event => {
           if (!expanded) {
             const button = event.currentTarget
@@ -156,7 +177,7 @@ export function Projects({ active, choose }: { active: boolean, choose: ChooseTa
           setExpanded(!expanded)
         }}>
         {expanded ? <><Minus aria-hidden="true"/>Свернуть проекты</> : <><Plus aria-hidden="true"/>Показать ещё проекты</>}
-      </button>}
+      </button></div>}
       <div id="extra-projects" inert={!expanded}>
         <AnimatePresence initial={false}>
           {expanded && <motion.div key="additional" initial={{ opacity: 0, y: reduced ? 0 : -14 }}

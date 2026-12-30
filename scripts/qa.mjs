@@ -98,7 +98,15 @@ async function test(width, mobile) {
   assert.equal(new Set(aligned).size,1,'process numbers do not line up')
   assert.equal(await page.title(), 'Axoloti — Веб-дизайн и AI-интеграции | Айдар Кычанов')
   assert.equal(JSON.parse(await loc('script[type="application/ld+json"]').textContent()).founder.name, 'Айдар Кычанов')
-  for (const file of ['og.jpg','favicon.svg']) assert.ok((await page.request.get(base+file)).ok())
+  assert.ok((await page.request.get(base+'og.jpg')).ok())
+  const icons = await loc('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll(links =>
+    Promise.all(links.map(async link => {
+      const icon = new Image()
+      icon.src = link.href
+      await icon.decode()
+      return [link.href, icon.naturalWidth, icon.naturalHeight]
+    })))
+  assert.deepEqual(icons, [32,64,180].map(size=>[base+'axoloti-'+size+'.png', size, size]))
   assert.ok(await page.evaluate(()=>[...document.querySelectorAll('a[href^="#"]')].every(a=>document.querySelector(a.hash))))
   const telegram = await loc('.hero a.cta').getAttribute('href')
   assert.ok(telegram.startsWith('https://t.me/'))
@@ -140,11 +148,15 @@ async function test(width, mobile) {
   await toggleProjects(false)
   await toggleProjects(true)
   await section('#projects')
-  assert.ok((await lineCounts('.caption p')).every(n=>n <= 2), 'project text too long')
+  assert.ok((await lineCounts('.case-copy')).every(n=>n <= 3), 'project text too long')
   for (const [i,title] of ['ПРО КУХНИ','Натурица','Axoloti Terminal'].entries()) {
     const card = ['.case.kitchen','.case.market','.case.terminal'][i]
     assert.equal(await loc(card+' h3').innerText(),title)
-    assert.equal(await loc(card+' p').count(),1)
+    assert.equal(await loc(card+' .case-copy p').count(),2)
+    assert.equal(await loc(card+' .case-fact strong').innerText(),['110','259','1'][i])
+    const buttons = await loc(card+' .case-actions > *').evaluateAll(els=>els.map(el=>el.getBoundingClientRect().toJSON()))
+    assert.equal(buttons.length,2)
+    assert.ok(buttons.every(b=>b.height>=44 && b.y===buttons[0].y) && buttons[0].right<=buttons[1].left)
     if(i<2)assert.match(await loc(card+' .micro').textContent(), /Редизайн/)
     if(i<2)assert.equal(await loc(card+' .view-project').getAttribute('href'), 'https://aidarsig.github.io/'+['prokuhni','naturitsa'][i]+'/')
     if(i===0) await shot('cases')
@@ -227,14 +239,16 @@ async function test(width, mobile) {
     }
   }
   await clearTasks()
-  for(const card of ['.kitchen','.market']) {
+  for(const card of ['.kitchen','.market','.terminal']) {
     await section(card)
-    await click(card+' .enlarge')
-    await wait(400)
-    await click('dialog a')
+    await click('.case'+card+' .outline-button')
+    if(card!=='.terminal'){
+      await wait(400)
+      await click('dialog a')
+    }
     await settle()
-    assert.ok(await atContact(), 'redesign brief anchor')
-    assert.deepEqual(await chosen(), ['Редизайн'])
+    assert.ok(await atContact(), 'project brief anchor')
+    assert.deepEqual(await chosen(), [card==='.terminal' ? 'ИИ-бот / Автоматизация' : 'Редизайн'])
     await clearTasks()
   }
   assert.deepEqual(await chosen(), [])

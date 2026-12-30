@@ -43,9 +43,12 @@ export type Project = {
   id: 'kitchen' | 'market' | 'terminal'
   title: string
   niche: string
+  industry: string
   task: Task
+  fact: { value: number, unit: string }
   description: string
-  detail: string
+  experience: string
+  detail: { heading: string, design: string, feature: string }
   link?: string
   image: string
   srcSet: string
@@ -54,25 +57,43 @@ export type Project = {
 
 export const projects: Project[] = [
   {
-    id: 'kitchen', title: 'ПРО КУХНИ', niche: 'Редизайн сайта · Мебель на заказ', task: tasks[4],
-    description: 'Объединил 3D‑обзор кухни и заявку на расчёт стоимости.',
-    detail: 'На первом экране кухня меняет ракурс при прокрутке. Для анимации использовал 110 кадров.',
+    id: 'kitchen', title: 'ПРО КУХНИ', niche: 'Редизайн сайта', industry: 'Мебель на заказ', task: tasks[4],
+    fact: { value: 110, unit: 'кадров' },
+    description: 'Вынес 3D‑обзор кухни на первый экран.',
+    experience: 'Прокрутка меняет ракурс. Здесь же можно запросить расчёт стоимости.',
+    detail: {
+      heading: 'Как устроен 3D‑обзор',
+      design: 'Отдал весь первый экран интерьеру. Поверх снимка разместил предложение и кнопку расчёта.',
+      feature: 'Связал 110 кадров с прокруткой. Посетитель сам выбирает темп и может вернуться к любому ракурсу.',
+    },
     link: 'https://aidarsig.github.io/prokuhni/',
     image: asset('kitchen-1440.webp'), srcSet: variants('kitchen', [720, 1440]),
     alt: 'Главная страница «ПРО КУХНИ» с переходом к расчёту стоимости',
   },
   {
-    id: 'market', title: 'Натурица', niche: 'Редизайн · Фермерский магазин', task: tasks[4],
-    description: 'Переработал каталог из 259 товаров и корзину с выбором веса.',
-    detail: 'Корзина пересчитывает сумму по весу. С телефона заказ можно отправить в WhatsApp.',
+    id: 'market', title: 'Натурица', niche: 'Редизайн магазина', industry: 'Фермерское мясо', task: tasks[4],
+    fact: { value: 259, unit: 'товаров' },
+    description: 'Переработал мобильный каталог и корзину.',
+    experience: 'Покупатель выбирает вес, видит сумму и отправляет заказ в WhatsApp.',
+    detail: {
+      heading: 'Как заказать продукты с телефона',
+      design: 'Разделил 259 товаров по категориям. Поиск вынес наверх, а корзину оставил в нижнем меню.',
+      feature: 'При изменении веса корзина пересчитывает цену. Список товаров и сумма попадают в сообщение продавцу.',
+    },
     link: 'https://aidarsig.github.io/naturitsa/',
     image: asset('market-1440.webp'), srcSet: variants('market', [720, 1440]),
     alt: 'Витрина «Натурицы» с поиском и категориями продуктов',
   },
   {
-    id: 'terminal', title: 'Axoloti Terminal', niche: 'ИИ · Поддержка клиентов', task: tasks[1],
-    description: 'Создал интерфейс для передачи чата от ИИ оператору в один клик.',
-    detail: 'Оператор видит всю переписку. Как только он подключается, бот перестаёт отвечать.',
+    id: 'terminal', title: 'Axoloti Terminal', niche: 'Разработка', industry: 'Поддержка клиентов', task: tasks[1],
+    fact: { value: 1, unit: 'клик' },
+    description: 'Разработал ИИ‑бота и пульт оператора.',
+    experience: 'Специалист в один клик принимает чат со всей историей переписки.',
+    detail: {
+      heading: 'Как оператор подключается к чату',
+      design: 'Связал виджет на сайте с приложением для компьютера. Оператор видит, о чём клиент спросил бота.',
+      feature: 'При подключении специалиста бот перестаёт отвечать. Для клиента разговор продолжается в том же окне.',
+    },
     image: asset('terminal-dialog-1412.webp'), srcSet: variants('terminal-dialog', [706, 1412]),
     alt: 'Клиент просит позвать оператора, ИИ передаёт диалог специалисту',
   },
